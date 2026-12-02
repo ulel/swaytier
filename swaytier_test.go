@@ -12,15 +12,15 @@ func TestParseName(t *testing.T) {
 		want wsName
 		ok   bool
 	}{
-		{"lumen:1", wsName{"lumen", 1, ""}, true},
-		{"lumen:10:bench report", wsName{"lumen", 10, "bench report"}, true},
+		{"nexora:1", wsName{"nexora", 1, ""}, true},
+		{"nexora:10:bench report", wsName{"nexora", 10, "bench report"}, true},
 		{"a.b-c_d:2:x:y", wsName{"a.b-c_d", 2, "x:y"}, true},
 		{"1", wsName{}, false},
 		{"3:web", wsName{}, false},
 		{"3:4", wsName{}, false},
-		{"lumen", wsName{}, false},
-		{"lumen:0", wsName{}, false},
-		{"lumen:x", wsName{}, false},
+		{"nexora", wsName{}, false},
+		{"nexora:0", wsName{}, false},
+		{"nexora:x", wsName{}, false},
 		{"my proj:1", wsName{}, false},
 	}
 	for _, c := range cases {
@@ -62,34 +62,34 @@ func TestAdoptName(t *testing.T) {
 }
 
 func TestSnapshotAndRestore(t *testing.T) {
-	st := &state{Active: "lumen", Recent: []string{"lumen", "home"}, Projects: map[string]*project{}}
+	st := &state{Active: "nexora", Recent: []string{"nexora", "home"}, Projects: map[string]*project{}}
 	wss := []workspace{
-		{Name: "lumen:1:bench", Output: "A", Visible: true},
-		{Name: "lumen:2", Output: "A"},
-		{Name: "lumen:3", Output: "B", Visible: true, Focused: true},
+		{Name: "nexora:1:bench", Output: "A", Visible: true},
+		{Name: "nexora:2", Output: "A"},
+		{Name: "nexora:3", Output: "B", Visible: true, Focused: true},
 		{Name: "home:1", Output: "A"},
 		{Name: "home:10:comms", Output: "B"},
 	}
 	snapshot(st, wss)
-	if p := st.Projects["lumen"]; p.Last != 3 || !reflect.DeepEqual(p.Visible, []int{1, 3}) {
+	if p := st.Projects["nexora"]; p.Last != 3 || !reflect.DeepEqual(p.Visible, []int{1, 3}) {
 		t.Fatalf("snapshot = %+v", p)
 	}
 
-	// Later, home is on screen and we come back to lumen.
+	// Later, home is on screen and we come back to nexora.
 	for i := range wss {
 		wss[i].Visible, wss[i].Focused = strings.HasPrefix(wss[i].Name, "home"), wss[i].Name == "home:1"
 	}
-	final := landing(st, wss, "lumen")
-	if final != "lumen:3" {
+	final := landing(st, wss, "nexora")
+	if final != "nexora:3" {
 		t.Errorf("landing = %q", final)
 	}
-	if got := restore(st, wss, "lumen", final); !reflect.DeepEqual(got, []string{`workspace "lumen:1:bench"`}) {
+	if got := restore(st, wss, "nexora", final); !reflect.DeepEqual(got, []string{`workspace "nexora:1:bench"`}) {
 		t.Errorf("restore = %q", got)
 	}
 
 	// A remembered workspace that no longer exists falls back to the lowest.
-	st.Projects["lumen"].Last = 7
-	if got := landing(st, wss, "lumen"); got != "lumen:1:bench" {
+	st.Projects["nexora"].Last = 7
+	if got := landing(st, wss, "nexora"); got != "nexora:1:bench" {
 		t.Errorf("fallback landing = %q", got)
 	}
 	if got := landing(st, wss, "new"); got != "new:1" {
@@ -98,9 +98,9 @@ func TestSnapshotAndRestore(t *testing.T) {
 }
 
 func TestSnapshotKeepsRecordWhenOffScreen(t *testing.T) {
-	st := &state{Active: "lumen", Projects: map[string]*project{"lumen": {Last: 2, Visible: []int{2}}}}
-	snapshot(st, []workspace{{Name: "lumen:2"}, {Name: "home:1", Visible: true, Focused: true}})
-	if p := st.Projects["lumen"]; p.Last != 2 || !reflect.DeepEqual(p.Visible, []int{2}) {
+	st := &state{Active: "nexora", Projects: map[string]*project{"nexora": {Last: 2, Visible: []int{2}}}}
+	snapshot(st, []workspace{{Name: "nexora:2"}, {Name: "home:1", Visible: true, Focused: true}})
+	if p := st.Projects["nexora"]; p.Last != 2 || !reflect.DeepEqual(p.Visible, []int{2}) {
 		t.Errorf("snapshot overwrote record: %+v", p)
 	}
 }
@@ -115,16 +115,16 @@ func TestAdoptCmds(t *testing.T) {
 }
 
 func TestBarModules(t *testing.T) {
-	st := &state{Active: "lumen", Recent: []string{"lumen", "home", "crmx"}}
+	st := &state{Active: "nexora", Recent: []string{"nexora", "home", "crmx"}}
 	wss := []workspace{
-		{Name: "lumen:1:a<b", Focused: true, Visible: true},
-		{Name: "lumen:2", Visible: true},
+		{Name: "nexora:1:a<b", Focused: true, Visible: true},
+		{Name: "nexora:2", Visible: true},
 		{Name: "home:10:comms", Visible: true},
 		{Name: "home:3", Urgent: true},
 		{Name: "crmx:1"},
 	}
 	line := projectModule(st, wss)
-	for _, want := range []string{`"text":"lumen"`, `"class":"urgent"`, `1 a&lt;b`} {
+	for _, want := range []string{`"text":"nexora"`, `"class":"urgent"`, `1 a&lt;b`} {
 		if !strings.Contains(line, want) {
 			t.Errorf("project module misses %q: %s", want, line)
 		}
@@ -155,15 +155,15 @@ func TestBarModules(t *testing.T) {
 }
 
 func TestFollow(t *testing.T) {
-	st := &state{Active: "lumen", Recent: []string{"lumen", "home"}, Projects: map[string]*project{}}
+	st := &state{Active: "nexora", Recent: []string{"nexora", "home"}, Projects: map[string]*project{}}
 	wss := []workspace{
-		{Name: "lumen:2", Visible: true},
+		{Name: "nexora:2", Visible: true},
 		{Name: "home:10", Visible: true, Focused: true},
 	}
-	if !st.follow(wss) || st.Active != "home" || !reflect.DeepEqual(st.Recent, []string{"home", "lumen"}) {
+	if !st.follow(wss) || st.Active != "home" || !reflect.DeepEqual(st.Recent, []string{"home", "nexora"}) {
 		t.Errorf("follow gave %q %v", st.Active, st.Recent)
 	}
-	if p := st.Projects["lumen"]; p == nil || p.Last != 2 {
+	if p := st.Projects["nexora"]; p == nil || p.Last != 2 {
 		t.Errorf("follow did not record the project it left: %+v", p)
 	}
 	if st.follow(wss) {
@@ -194,9 +194,9 @@ func TestNextOutput(t *testing.T) {
 }
 
 func TestPrune(t *testing.T) {
-	st := &state{Active: "crmx", Recent: []string{"crmx", "lumen", "gone"}, Projects: map[string]*project{"gone": {Last: 1}}}
-	st.prune([]workspace{{Name: "lumen:2"}})
-	if !reflect.DeepEqual(st.Recent, []string{"crmx", "lumen"}) || st.Projects["gone"] != nil {
+	st := &state{Active: "crmx", Recent: []string{"crmx", "nexora", "gone"}, Projects: map[string]*project{"gone": {Last: 1}}}
+	st.prune([]workspace{{Name: "nexora:2"}})
+	if !reflect.DeepEqual(st.Recent, []string{"crmx", "nexora"}) || st.Projects["gone"] != nil {
 		t.Errorf("prune left %v %v", st.Recent, st.Projects)
 	}
 }
@@ -227,11 +227,11 @@ func TestPreviousPassesOverHome(t *testing.T) {
 }
 
 func TestTrackAndNeighbour(t *testing.T) {
-	st := &state{Active: "lumen", Projects: map[string]*project{}}
+	st := &state{Active: "nexora", Projects: map[string]*project{}}
 	at := func(n int) []workspace {
-		wss := []workspace{{Name: "lumen:1"}, {Name: "lumen:3"}, {Name: "lumen:7"}, {Name: "home:2"}}
+		wss := []workspace{{Name: "nexora:1"}, {Name: "nexora:3"}, {Name: "nexora:7"}, {Name: "home:2"}}
 		for i := range wss {
-			if name, _ := parseName(wss[i].Name); name.Project == "lumen" && name.Num == n {
+			if name, _ := parseName(wss[i].Name); name.Project == "nexora" && name.Num == n {
 				wss[i].Focused = true
 			}
 		}
@@ -241,40 +241,40 @@ func TestTrackAndNeighbour(t *testing.T) {
 	if !st.track(at(7)) || st.track(at(7)) {
 		t.Error("track should report a change once")
 	}
-	if p := st.Projects["lumen"]; p.Last != 7 || p.Prev != 1 {
+	if p := st.Projects["nexora"]; p.Last != 7 || p.Prev != 1 {
 		t.Errorf("after 1 then 7: %+v", p)
 	}
 	for _, c := range []struct {
 		from    int
 		forward bool
 		want    string
-	}{{1, true, "lumen:3"}, {7, true, "lumen:1"}, {1, false, "lumen:7"}, {3, false, "lumen:1"}} {
-		if got := neighbour(at(c.from), "lumen", c.forward); got != c.want {
+	}{{1, true, "nexora:3"}, {7, true, "nexora:1"}, {1, false, "nexora:7"}, {3, false, "nexora:1"}} {
+		if got := neighbour(at(c.from), "nexora", c.forward); got != c.want {
 			t.Errorf("neighbour from %d forward=%v = %q, want %q", c.from, c.forward, got, c.want)
 		}
 	}
-	if got := neighbour([]workspace{{Name: "lumen:1", Focused: true}}, "lumen", true); got != "" {
+	if got := neighbour([]workspace{{Name: "nexora:1", Focused: true}}, "nexora", true); got != "" {
 		t.Errorf("neighbour with one workspace = %q", got)
 	}
 }
 
 func TestRename(t *testing.T) {
-	st := &state{Active: "lumen", Recent: []string{"lumen", "crmx", "home"}, Projects: map[string]*project{"lumen": {Last: 2, Prev: 1}}}
-	wss := []workspace{{Name: "lumen:2:bench"}, {Name: "lumen:1"}, {Name: "crmx:1"}, {Name: "home:10"}}
-	for _, bad := range [][2]string{{"lumen", ""}, {"lumen", "crmx"}, {"gone", "new"}} {
+	st := &state{Active: "nexora", Recent: []string{"nexora", "crmx", "home"}, Projects: map[string]*project{"nexora": {Last: 2, Prev: 1}}}
+	wss := []workspace{{Name: "nexora:2:bench"}, {Name: "nexora:1"}, {Name: "crmx:1"}, {Name: "home:10"}}
+	for _, bad := range [][2]string{{"nexora", ""}, {"nexora", "crmx"}, {"gone", "new"}} {
 		if cmds, err := st.rename(wss, bad[0], bad[1]); err == nil || cmds != nil {
 			t.Errorf("rename %v gave %v, %v", bad, cmds, err)
 		}
 	}
-	cmds, err := st.rename(wss, "lumen", "lux")
-	want := []string{`rename workspace "lumen:1" to "lux:1"`, `rename workspace "lumen:2:bench" to "lux:2:bench"`}
+	cmds, err := st.rename(wss, "nexora", "lux")
+	want := []string{`rename workspace "nexora:1" to "lux:1"`, `rename workspace "nexora:2:bench" to "lux:2:bench"`}
 	if err != nil || !reflect.DeepEqual(cmds, want) {
 		t.Errorf("rename gave %v, %v", cmds, err)
 	}
 	if st.Active != "lux" || !reflect.DeepEqual(st.Recent, []string{"lux", "crmx", "home"}) {
 		t.Errorf("after rename: %q %v", st.Active, st.Recent)
 	}
-	if p := st.Projects["lux"]; p == nil || p.Last != 2 || p.Prev != 1 || st.Projects["lumen"] != nil {
+	if p := st.Projects["lux"]; p == nil || p.Last != 2 || p.Prev != 1 || st.Projects["nexora"] != nil {
 		t.Errorf("record did not move: %v", st.Projects)
 	}
 	// Another project than the active one, by name.

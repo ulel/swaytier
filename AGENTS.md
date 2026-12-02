@@ -81,6 +81,11 @@ Careful when testing by hand:
 - Check that the screen is not locked first (`pgrep -x swaylock-plugin`):
   under the lock nothing has focus and a test proves nothing.
 
+The pictures in `screenshots/` are taken with `grim` in a separate headless
+sway (`WLR_BACKENDS=headless`, its own `XDG_RUNTIME_DIR` and `SWAYSOCK`)
+filled with `foot` windows showing example text, so the live session is not
+touched. Menus can be photographed there but still not driven.
+
 ## Outside this repository
 
 - `~/.config/sway/config` includes `~/.config/sway/swaytier.conf`.
